@@ -55,7 +55,7 @@
     </PreferenceCategory>
     <PreferenceCategory
         app:iconSpaceReserved="false"
-        app:title="@string/preferencesCategoryConnectionIdentification">
+        app:title="@string/preferencesCategoryConnectionIdentification" android:key="ownmapGroup1">
         <ValidatingEditTextPreference
             android:digits="ABCDEFGHIJKLMNOPQRSTUVWX1Z1234567890abcdefghijklmnopqrstuvwxyz"
             android:key="deviceId"
@@ -75,7 +75,7 @@
     </PreferenceCategory>
     <PreferenceCategory
         app:iconSpaceReserved="false"
-        app:title="@string/preferencesCategoryConnectionCredentials">
+        app:title="@string/preferencesCategoryConnectionCredentials" android:key="ownmapGroup2">
         <ValidatingEditTextPreference
             android:key="username"
             android:title="@string/preferencesUsername"

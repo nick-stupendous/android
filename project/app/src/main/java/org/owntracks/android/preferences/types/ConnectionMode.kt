@@ -6,7 +6,8 @@ import kotlinx.serialization.Serializable
 @Serializable(with = ConnectionMode.ConnectionModeSerializer::class)
 enum class ConnectionMode(val value: Int) {
   MQTT(0),
-  HTTP(3);
+  HTTP(3),
+  HOSTED(4);
 
   companion object {
     @JvmStatic

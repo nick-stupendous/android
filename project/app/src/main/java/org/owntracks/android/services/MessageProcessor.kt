@@ -318,6 +318,12 @@ constructor(
               scope,
               ioDispatcher,
           )
+      ConnectionMode.HOSTED ->
+          org.owntracks.android.net.hosted.HostedMessageProcessorEndpoint(
+              this,
+              endpointStateRepo,
+              scope,
+          )
     }
   }
 

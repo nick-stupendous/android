@@ -218,6 +218,17 @@ class ConnectionFragment : AbstractPreferenceFragment(), Preferences.OnPreferenc
     listOf(Preferences::url.name).map {
       findPreference<Preference>(it)?.isVisible = preferences.mode == ConnectionMode.HTTP
     }
+    // Host mode needs no server, identity or credentials.
+    val hosted = preferences.mode == ConnectionMode.HOSTED
+    if (hosted) {
+      listOf("preferenceGroupEndpoint", "ownmapGroup1", "ownmapGroup2", "preferenceGroupTLS", "username", "password", "deviceId", "tid", "clientId", "host", "port", "url", "tls", "ws").forEach {
+        findPreference<Preference>(it)?.isVisible = false
+      }
+    } else {
+      listOf("preferenceGroupEndpoint", "ownmapGroup1", "ownmapGroup2", "preferenceGroupTLS").forEach {
+        findPreference<Preference>(it)?.isVisible = true
+      }
+    }
   }
 
   override fun onPreferenceChanged(properties: Set<String>) {

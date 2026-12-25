@@ -13,7 +13,7 @@
     <string name="accept">"Accept"</string>
     <string name="addWaypoint">"Add waypoint"</string>
     <string name="aLocation">"a region"</string>
-    <string name="app_name">"OwnTracks"</string>
+    <string name="app_name">"OwnMap"</string>
     <string name="backgroundLocationPermissionRequestDialogText">"If you'd like OwnTracks to collect location data even when it's running in the background, an additional permission is needed to allow OwnTracks to receive locations \"all the time\"."</string>
     <string name="backgroundLocationPermissionRequestDialogTitle">"Background Location Permission"</string>
     <string name="backgroundLocationRestrictionNotificationText">"This version of Android restricts OwnTracks from receiving locations when started in the background until the app is opened. Click this notification to open the app and start tracking location."</string>
@@ -241,7 +241,7 @@ To allow this, please enable Location in the device settings."</string>
     <string name="preferencesExperimental">"Experimental"</string>
     <string name="preferencesExportSuccess">"Export successful"</string>
     <string name="preferencesExportError">"Error exporting configuration"</string>
-    <string name="preferencesHost">"Host"</string>
+    <string name="preferencesHost">"Server address"</string>
     <string name="preferencesHostValidationError">"Cannot be empty"</string>
     <string name="preferencesIgnoreInaccurateLocations">"Inaccurate locations"</string>
     <string name="preferencesIgnoreInaccurateLocationsDialog">"Ignore location, if the accuracy is greater than the given meters"</string>
@@ -423,4 +423,12 @@ Please check the logs for more details."</string>
     <string name="workmanagerInitializationErrorDialogTitle">"Initialization Error"</string>
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="street_view">Street view</string>
+    <string name="walk_mode">Walk mode</string>
+    <string name="preferencesSelf">Self</string>
+    <string name="preferencesApp">App</string>
+    <string name="preferencesModifications">Modifications</string>
+    <string name="menu_backup">Back up</string>
+    <string name="menu_restore">Restore</string>
+    <string name="menu_settings">Settings</string>
 </resources>

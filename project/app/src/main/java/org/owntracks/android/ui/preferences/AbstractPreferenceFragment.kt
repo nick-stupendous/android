@@ -36,5 +36,6 @@ abstract class AbstractPreferenceFragment : PreferenceFragmentCompat() {
         when (preferences.mode) {
           ConnectionMode.HTTP -> getString(R.string.mode_http_private_label)
           ConnectionMode.MQTT -> getString(R.string.mode_mqtt_private_label)
+          ConnectionMode.HOSTED -> "Host"
         }
 }

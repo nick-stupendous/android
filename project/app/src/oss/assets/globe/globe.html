@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="maplibre-gl.css">
+<style>
+html,body,#map{margin:0;width:100%;height:100%;background:#0b1020}
+.av{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5);background-size:cover;background-position:center;background-color:#444}
+.me{width:16px;height:16px;border-radius:50%;background:#2979ff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(41,121,255,.25)}
+</style></head>
+<body><div id="map"></div>
+<script>
+function showErr(t){var d=document.getElementById('err');
+ if(!d){d=document.createElement('pre');d.id='err';
+  d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;color:#fff;background:#c00;font:12px monospace;white-space:pre-wrap;margin:0;padding:6px';
+  document.body.appendChild(d);}
+ d.textContent+=t+'\n';}
+window.addEventListener('error',function(e){showErr('ERR '+e.message)});
+window.addEventListener('unhandledrejection',function(e){showErr('REJECT '+e.reason)});
+setTimeout(function(){if(!window.earth)showErr('module script did not start (maplibre-gl.mjs/earth.js failed to load or threw)')},8000);
+</script>
+<script>
+var markers = {}, meMarker = null, regionColor = '#3388ff',
+    regionsFc = {type: 'FeatureCollection', features: []};
+function onStyle(m) {
+  if (!m.getSource('regions')) m.addSource('regions', {type: 'geojson', data: regionsFc});
+  m.addLayer({id: 'regions-fill', type: 'fill', source: 'regions', paint: {'fill-color': regionColor, 'fill-opacity': 0.2}});
+  m.addLayer({id: 'regions-line', type: 'line', source: 'regions', paint: {'line-color': regionColor, 'line-width': 2}});
+}
+function setMarker(id, lat, lon, img) {
+  var m = markers[id];
+  if (!m) {
+    var el = document.createElement('div'); el.className = 'av';
+    el.addEventListener('click', function (ev) { ev.stopPropagation(); Android.onMarkerClick(id); });
+    m = new maplibregl.Marker({element: el}).setLngLat([lon, lat]).addTo(map); markers[id] = m;
+  }
+  m.setLngLat([lon, lat]);
+  m.getElement().style.backgroundImage = 'url(' + img + ')';
+}
+function removeMarker(id) { if (markers[id]) { markers[id].remove(); delete markers[id]; } }
+function setMe(lat, lon) {
+  if (!meMarker) {
+    var el = document.createElement('div'); el.className = 'me';
+    meMarker = new maplibregl.Marker({element: el}).setLngLat([lon, lat]).addTo(map);
+  }
+  meMarker.setLngLat([lon, lat]);
+}
+function flyTo(lat, lon) {
+  earth.stopSpin();
+  map.flyTo({center: [lon, lat], zoom: Math.max(map.getZoom(), 15), pitch: 60, speed: 1.4, essential: true});
+}
+function setRegions(fc, color) {
+  regionsFc = fc; regionColor = color;
+  var s = map && map.getSource('regions');
+  if (s) {
+    s.setData(fc);
+    map.setPaintProperty('regions-fill', 'fill-color', color);
+    map.setPaintProperty('regions-line', 'line-color', color);
+  }
+}
+function setStyleMode(m) { /* the Layer button on the map is the only control */ }
+function setPadding(t, l, r, b) { map.setPadding({top: t, left: l, right: r, bottom: b}); }
+</script>
+<script type="module">
+let ml, ea;
+try { ml = await import('./maplibre-gl.mjs'); } catch (e) { showErr('maplibre-gl.mjs: ' + e); }
+try { ea = await import('./earth.js?v=9'); } catch (e) { showErr('earth.js: ' + e); }
+if (ml && ea) {
+  try {
+    window.maplibregl = ml.default ?? ml;
+    
+    window.earth = await ea.createEarth(window.maplibregl, 'map', window.onStyle);
+    window.map = window.earth.map;
+    Android.onReady();
+  } catch (e) { showErr('createEarth: ' + e); }
+}
+</script><script>
+var baseErr = showErr;
+showErr = function (t) {
+  baseErr(t);
+  var box = document.getElementById('err');
+  box.onclick = function () { box.remove(); };
+  clearTimeout(box.timer);
+  box.timer = setTimeout(function () { box.remove(); }, 3000);
+};
+</script></body></html>

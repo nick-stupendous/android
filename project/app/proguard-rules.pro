@@ -88,3 +88,8 @@
 # SLF4J 2.x optional APIs referenced by kotlin-logging (used by lmdb-kt)
 -dontwarn org.slf4j.spi.CallerBoundaryAware
 -dontwarn org.slf4j.spi.LoggingEventBuilder
+
+# OwnMap globe: keep WebView bridge methods
+-keepclassmembers class org.owntracks.android.ui.map.globe.GlobeMapFragment$Bridge {
+    @android.webkit.JavascriptInterface <methods>;
+}

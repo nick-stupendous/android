@@ -224,6 +224,14 @@
                 android:value=".ui.map.MapActivity" />
         </activity>
         <activity
+            android:name=".ui.streetview.StreetViewActivity"
+            android:label="@string/street_view"
+            android:parentActivityName=".ui.map.MapActivity" />
+        <activity
+            android:name=".ui.streetview.WalkActivity"
+            android:label="@string/walk_mode"
+            android:parentActivityName=".ui.map.MapActivity" />
+        <activity
             android:name=".ui.contacts.ContactsActivity"
             android:clearTaskOnLaunch="true"
             android:label="@string/title_activity_contacts"

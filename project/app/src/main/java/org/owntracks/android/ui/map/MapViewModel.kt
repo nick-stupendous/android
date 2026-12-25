@@ -117,6 +117,19 @@ constructor(
 
   val waypointUpdatedEvent = waypointsRepo.repoChangedEvent
 
+  fun saveRegion(name: String, metres: Int, here: android.location.Location) {
+    viewModelScope.launch {
+      waypointsRepo.insert(
+          WaypointModel(
+              description = name,
+              geofenceLatitude =
+                  org.owntracks.android.location.geofencing.Latitude(here.latitude),
+              geofenceLongitude =
+                  org.owntracks.android.location.geofencing.Longitude(here.longitude),
+              geofenceRadius = metres))
+    }
+  }
+
   suspend fun getAllWaypoints(): List<WaypointModel> {
     return waypointsRepo.getAll()
   }

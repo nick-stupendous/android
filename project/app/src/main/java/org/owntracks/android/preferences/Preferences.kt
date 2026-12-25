@@ -461,6 +461,7 @@ constructor(
           when (mode) {
             ConnectionMode.MQTT -> mqttExportedConfigKeys
             ConnectionMode.HTTP -> httpExportedConfigKeys
+            ConnectionMode.HOSTED -> emptyList()
           }.forEach { property -> property.get(this@Preferences)?.run { set(property.name, this) } }
         }
   }

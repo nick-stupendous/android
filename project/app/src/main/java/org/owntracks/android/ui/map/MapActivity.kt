@@ -27,6 +27,8 @@ import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import org.owntracks.android.ui.streetview.StreetViewActivity
+import org.owntracks.android.ui.streetview.WalkActivity
 import androidx.annotation.RequiresPermission
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
@@ -259,6 +261,7 @@ class MapActivity :
             }
           }
 
+          fabHost.setOnClickListener { HostSpeedDial.show(this@MapActivity, viewModel) }
           fabMapLayers.apply {
             TooltipCompat.setTooltipText(this, getString(R.string.mapLayerDialogTitle))
             setOnClickListener {
@@ -764,6 +767,31 @@ class MapActivity :
     return when (item.itemId) {
       R.id.menu_report -> {
         viewModel.sendLocation()
+        true
+      }
+      R.id.menu_backup -> {
+        startActivity(Intent(this, org.owntracks.android.ui.preferences.editor.EditorActivity::class.java))
+        true
+      }
+      R.id.menu_restore -> {
+        startActivity(Intent(this, org.owntracks.android.ui.preferences.load.LoadActivity::class.java))
+        true
+      }
+      R.id.menu_settings -> {
+        startActivity(Intent(this, org.owntracks.android.ui.preferences.PreferencesActivity::class.java))
+        true
+      }
+      R.id.menu_walkmode -> {
+        startActivity(Intent(this, WalkActivity::class.java))
+        true
+      }
+      R.id.menu_streetview -> {
+        viewModel.currentLocation.value?.let { loc ->
+          startActivity(
+              Intent(this, StreetViewActivity::class.java)
+                  .putExtra(StreetViewActivity.EXTRA_LAT, loc.latitude)
+                  .putExtra(StreetViewActivity.EXTRA_LON, loc.longitude))
+        }
         true
       }
       android.R.id.home -> {

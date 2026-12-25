@@ -57,6 +57,22 @@
         </FrameLayout>
 
         <FrameLayout
+            android:id="@+id/fabHostContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="16dp"
+            android:elevation="@dimen/fab_container_elevation">
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fabHost"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="Host"
+                android:src="@android:drawable/ic_input_add" />
+        </FrameLayout>
+
+        <FrameLayout
             android:id="@+id/fabMyLocationContainer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

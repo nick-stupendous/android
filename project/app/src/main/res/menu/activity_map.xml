@@ -12,4 +12,29 @@
         android:title="@string/publish"
         app:showAsAction="ifRoom" />
 
+    <item
+        android:id="@+id/menu_streetview"
+        android:title="@string/street_view"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_walkmode"
+        android:title="@string/walk_mode"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_backup"
+        android:title="@string/menu_backup"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_restore"
+        android:title="@string/menu_restore"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_settings"
+        android:title="@string/menu_settings"
+        app:showAsAction="never" />
+
 </menu>

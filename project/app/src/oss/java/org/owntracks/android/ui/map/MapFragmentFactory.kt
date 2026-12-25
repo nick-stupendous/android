@@ -5,7 +5,11 @@ import androidx.fragment.app.FragmentFactory
 import javax.inject.Inject
 import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.support.ContactImageBindingAdapter
+import org.owntracks.android.ui.map.globe.GlobeMapFragment
 import org.owntracks.android.ui.map.osm.OSMMapFragment
+
+// Set to false to fall back to the flat osmdroid map.
+private const val USE_GLOBE = true
 
 /**
  * An implementation of an [FragmentFactory] that always returns an [OSMMapFragment]
@@ -20,7 +24,8 @@ constructor(
 ) : FragmentFactory() {
   override fun instantiate(classLoader: ClassLoader, className: String): Fragment {
     return if (MapFragment::class.java.isAssignableFrom(classLoader.loadClass(className))) {
-      OSMMapFragment(preferences, contactImageBindingAdapter)
+      if (USE_GLOBE) GlobeMapFragment(preferences, contactImageBindingAdapter)
+      else OSMMapFragment(preferences, contactImageBindingAdapter)
     } else {
       super.instantiate(classLoader, className)
     }
