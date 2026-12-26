@@ -68,7 +68,10 @@ object HostSpeedDial {
             }
           }
         }
-        .setNegativeButton(android.R.string.cancel, null)
+        .setNegativeButton("People") { _, _ ->
+          activity.startActivity(
+              Intent(activity, org.owntracks.android.ui.hosted.HostedPeopleActivity::class.java))
+        }
         .show()
   }
 

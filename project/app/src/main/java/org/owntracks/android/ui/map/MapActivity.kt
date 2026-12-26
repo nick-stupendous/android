@@ -781,6 +781,10 @@ class MapActivity :
         startActivity(Intent(this, org.owntracks.android.ui.preferences.PreferencesActivity::class.java))
         true
       }
+      R.id.menu_people -> {
+        startActivity(Intent(this, org.owntracks.android.ui.hosted.HostedPeopleActivity::class.java))
+        true
+      }
       R.id.menu_walkmode -> {
         startActivity(Intent(this, WalkActivity::class.java))
         true

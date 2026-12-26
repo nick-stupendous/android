@@ -228,6 +228,19 @@
             android:label="@string/street_view"
             android:parentActivityName=".ui.map.MapActivity" />
         <activity
+            android:name=".ui.hosted.HostedPeopleActivity"
+            android:exported="true"
+            android:label="@string/menu_people"
+            android:launchMode="singleTop"
+            android:parentActivityName=".ui.map.MapActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ownmap" android:host="add" />
+            </intent-filter>
+        </activity>
+        <activity
             android:name=".ui.streetview.WalkActivity"
             android:label="@string/walk_mode"
             android:parentActivityName=".ui.map.MapActivity" />

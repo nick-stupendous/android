@@ -37,4 +37,9 @@
         android:title="@string/menu_settings"
         app:showAsAction="never" />
 
+    <item
+        android:id="@+id/menu_people"
+        android:title="@string/menu_people"
+        app:showAsAction="never" />
+
 </menu>
