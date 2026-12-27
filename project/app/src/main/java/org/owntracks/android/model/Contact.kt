@@ -20,8 +20,8 @@ class Contact(id: String) : BaseObservable() {
   val displayName: String
     get() = name?.ifEmpty { trackerId } ?: trackerId
 
-  // Set from a MessageCard
-  private var name: String? = null
+  /** The name on the contact's card, if they've sent one. */
+  var name: String? = null
     private set(value) {
       field = value
       notifyPropertyChanged(BR.displayName)
@@ -66,11 +66,12 @@ class Contact(id: String) : BaseObservable() {
     altitude = messageLocation.altitude
     velocity = messageLocation.velocity
     battery = messageLocation.battery
+    inregions = messageLocation.inregions ?: emptyList()
     return true
   }
 
   fun setLocationFromMessageTransition(messageLocation: MessageTransition): Boolean {
-    if (locationAccuracy > messageLocation.timestamp) return false
+    if (locationTimestamp > messageLocation.timestamp) return false
     locationTimestamp = messageLocation.timestamp
     if (latLng != messageLocation.toLatLng()) {
       Timber.v("Contact ${this.id} has moved to $latLng")
@@ -116,6 +117,19 @@ class Contact(id: String) : BaseObservable() {
     }
 
   @get:Bindable
+  var inregions: List<String> = emptyList()
+    private set(value) {
+      field = value
+      notifyPropertyChanged(BR.inregions)
+      notifyPropertyChanged(BR.inRegionsDisplay)
+    }
+
+  /** Comma-separated region names the contact is currently in, or null if not in any. */
+  @get:Bindable
+  val inRegionsDisplay: String?
+    get() = inregions.takeIf { it.isNotEmpty() }?.joinToString(", ")
+
+  @get:Bindable
   var trackerId: String = id.takeLast(2)
     private set(value) {
       field = value
@@ -124,7 +138,12 @@ class Contact(id: String) : BaseObservable() {
     }
 
   fun geocodeLocation(geocoderProvider: GeocoderProvider, scope: CoroutineScope) {
-    latLng?.let { scope.launch { geocodedLocation = geocoderProvider.resolve(it) } }
+    latLng?.let { scope.launch { geocode(geocoderProvider) } }
+  }
+
+  /** Resolves [latLng] into [geocodedLocation], if there's a location to resolve. */
+  suspend fun geocode(geocoderProvider: GeocoderProvider) {
+    latLng?.let { geocodedLocation = geocoderProvider.resolve(it) }
   }
 
   override fun toString(): String {

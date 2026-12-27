@@ -63,7 +63,6 @@ To allow this, please enable Location in the device settings."</string>
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Location Settings"</string>
     <string name="deviceLocationDisabledDialogTitle">"Device location disabled"</string>
     <string name="DISCONNECTED">"Disconnected"</string>
-    <string name="divider">"Divider"</string>
     <string name="done_heading">"Done"</string>
     <string name="enable">"Enable"</string>
     <string name="enjoy_description">"Select preferences from the menu (or use the link below) and configure OwnTracks for your server before using it"</string>
@@ -179,7 +178,6 @@ The OpenCage privacy policy can be found &lt;a href=\"https://opencagedata.com/a
     <string name="preferencesCategoryAdvancedEncryption">"Encryption"</string>
     <string name="preferencesCategoryAdvancedLocator">"Locator"</string>
     <string name="preferencesCategoryAdvancedMisc">"Misc"</string>
-    <string name="preferencesCategoryAdvancedServices">"Services"</string>
     <string name="preferencesCategoryConnectionCredentials">"Credentials"</string>
     <string name="preferencesCategoryConnectionEndpoint">"Endpoint"</string>
     <string name="preferencesCategoryConnectionIdentification">"Identification"</string>

@@ -63,7 +63,6 @@ Para permitir esto, por favor habilite la Ubicación en la configuración del di
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Ajustes de ubicación"</string>
     <string name="deviceLocationDisabledDialogTitle">"Ubicación del dispositivo deshabilitada"</string>
     <string name="DISCONNECTED">"Desconectado"</string>
-    <string name="divider">"Divisor"</string>
     <string name="done_heading">"Hecho"</string>
 
     <!-- Fuzzy -->
@@ -165,7 +164,6 @@ La política de privacidad de OpenCage se puede encontrar &lt;a href=\"https://o
     <string name="preferencesCategoryAdvancedEncryption">"Encriptación"</string>
     <string name="preferencesCategoryAdvancedLocator">"Locator"</string>
     <string name="preferencesCategoryAdvancedMisc">"Miscelánea"</string>
-    <string name="preferencesCategoryAdvancedServices">"Servicios"</string>
     <string name="preferencesCategoryConnectionCredentials">"Credenciales"</string>
     <string name="preferencesCategoryConnectionEndpoint">"Punto de destino"</string>
     <string name="preferencesCategoryConnectionIdentification">"Identificación"</string>

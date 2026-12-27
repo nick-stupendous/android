@@ -27,8 +27,6 @@ import org.owntracks.android.di.ApplicationScope
 import org.owntracks.android.di.CoroutineScopes
 import org.owntracks.android.model.Parser
 import org.owntracks.android.model.messages.MessageBase
-import org.owntracks.android.model.messages.MessageCard
-import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.net.CALeafCertMatchingHostnameVerifier
 import org.owntracks.android.net.MessageProcessorEndpoint
 import org.owntracks.android.preferences.Preferences
@@ -47,9 +45,11 @@ class HttpMessageProcessorEndpoint(
     private val caKeyStore: KeyStore,
     @param:ApplicationScope private val scope: CoroutineScope,
     @param:CoroutineScopes.IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    /** The ID of the one contact we have with a tracker ID, if there's exactly one. */
+    private val knownContactForTrackerId: (String) -> String? = { null },
 ) : MessageProcessorEndpoint(messageProcessor), Preferences.OnPreferenceChangeListener {
   override val modeId: ConnectionMode = ConnectionMode.HTTP
-  internal var httpClientAndConfiguration: HttpClientAndConfiguration? = null
+  @Volatile internal var httpClientAndConfiguration: HttpClientAndConfiguration? = null
 
   override fun activate() {
     Timber.v("HTTP Activate")
@@ -138,6 +138,8 @@ class HttpMessageProcessorEndpoint(
               Timber.d("HTTP response body: ${responseString.take(1000)}")
               val responseStream = ByteArrayInputStream(responseString.toByteArray())
               val result = parser.fromJson(responseStream)
+              // Which contact each message is for depends on the others in the response
+              assignContactTopics(result.asList(), knownContactForTrackerId)
               // TODO apply i18n here
               scope.launch {
                 setEndpointState(
@@ -205,6 +207,15 @@ class HttpMessageProcessorEndpoint(
       return
     }
     Timber.v("HTTP preferences changed: [${properties.joinToString(",")}]")
+    /*
+    Device ID is stored in the cached HttpConfiguration and sent as X-Limit-D. The payload topic
+    is built from live preferences at send time, and deviceId is not one of the preferences that
+    reload this endpoint. Without refreshing the cache, the header keeps the previous device id
+    until the process restarts. The HTTP client itself does not depend on device id.
+     */
+    if (properties.contains(Preferences::deviceId.name)) {
+      refreshCachedConfiguration()
+    }
     /* In HTTP mode, the *only* preference we care about wanting to trigger an immediate reprocessing
      * of the outgoing message queue is the password. The other properties that might change the
      * likelihood of message sends succeeding (e.g. URL, username etc.) will actually trigger a
@@ -224,6 +235,15 @@ class HttpMessageProcessorEndpoint(
         }
         messageProcessor.notifyOutgoingMessageQueue()
       }
+    }
+  }
+
+  private fun refreshCachedConfiguration() {
+    val current = httpClientAndConfiguration ?: return
+    try {
+      httpClientAndConfiguration = current.copy(configuration = getEndpointConfiguration())
+    } catch (e: ConfigurationIncompleteException) {
+      Timber.d(e, "Configuration is incomplete, not updating cached HTTP device id yet")
     }
   }
 
@@ -262,18 +282,10 @@ class HttpMessageProcessorEndpoint(
     return configuration
   }
 
+  /** Gives [message] a topic if it came on its own; ones from a response already have theirs. */
   override fun onFinalizeMessage(message: MessageBase): MessageBase {
-    // Build pseudo topic based on tid
-    when (message) {
-      is MessageLocation -> {
-        message.topic = HTTPTOPIC + message.trackerId
-      }
-      is MessageCard -> {
-        message.topic = HTTPTOPIC + message.trackerId
-      }
-      else -> {
-        message.topic = "NOKEY"
-      }
+    if (message.topic.isBlank()) {
+      assignContactTopics(listOf(message), knownContactForTrackerId)
     }
     return message
   }
@@ -290,6 +302,5 @@ class HttpMessageProcessorEndpoint(
     const val HEADER_DEVICE = "X-Limit-D"
     const val HEADER_USERAGENT = "User-Agent"
     const val USERAGENT = "Owntracks-Android/${BuildConfig.FLAVOR}/${BuildConfig.VERSION_CODE}"
-    private const val HTTPTOPIC = "owntracks/http/"
   }
 }

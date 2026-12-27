@@ -60,7 +60,6 @@ Om dit mogelijk te maken, schakelt u Locatie in de apparaatinstellingen in."</st
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Locatie-instellingen"</string>
     <string name="deviceLocationDisabledDialogTitle">"Apparaatlocatie uitgeschakeld"</string>
     <string name="DISCONNECTED">"Verbinding verbroken"</string>
-    <string name="divider">"Scheidingslijn"</string>
     <string name="done_heading">"Klaar"</string>
     <string name="enjoy_description">"Kies voorkeuren in het menu (of gebruik de koppeling hieronder) en configureer vóór gebruik OwnTracks voor je server"</string>
     <string name="ERROR">"Fout"</string>
@@ -153,7 +152,6 @@ Het privacybeleid van OpenCage is te vinden op &lt;a href=\"https://opencagedata
     <string name="preferencesCategoryAdvancedEncryption">"Encryptie"</string>
     <string name="preferencesCategoryAdvancedLocator">"Plaatsbepaler"</string>
     <string name="preferencesCategoryAdvancedMisc">"Div."</string>
-    <string name="preferencesCategoryAdvancedServices">"Diensten"</string>
     <string name="preferencesCategoryConnectionCredentials">"Referenties"</string>
     <string name="preferencesCategoryConnectionEndpoint">"Endpoint"</string>
     <string name="preferencesCategoryConnectionIdentification">"Identificatie"</string>

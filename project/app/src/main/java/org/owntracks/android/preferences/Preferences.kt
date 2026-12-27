@@ -113,7 +113,7 @@ constructor(
               } catch (_: java.lang.IllegalArgumentException) {
                 Timber.w(
                     "Trying to import wrong type of preference for ${it.name}. " +
-                        "Expected ${it.getter.returnType} but given ${configValue.javaClass}. Ignoring."
+                        "Expected ${it.getter.returnType} but given ${configValue.javaClass}. Ignoring.",
                 )
               }
             }
@@ -132,7 +132,7 @@ constructor(
               } catch (_: java.lang.IllegalArgumentException) {
                 Timber.w(
                     "Trying to import wrong type of preference for $key. " +
-                        "Expected ${property.getter.returnType} but given ${configValue.javaClass}. Ignoring."
+                        "Expected ${property.getter.returnType} but given ${configValue.javaClass}. Ignoring.",
                 )
               }
             }
@@ -323,6 +323,10 @@ constructor(
   @Preference var publishLocationOnConnect: Boolean by preferencesStore
 
   @Preference var cmd: Boolean by preferencesStore
+
+  // Seconds a software-detected region transition candidate must persist before being committed.
+  // 0 commits on the first qualifying fix. See LocationProcessor.
+  @Preference var regionTransitionDwellSeconds: Int by preferencesStore
 
   @Preference var remoteConfiguration: Boolean by preferencesStore
 

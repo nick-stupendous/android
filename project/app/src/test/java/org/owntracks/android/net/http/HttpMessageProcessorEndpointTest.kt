@@ -3,6 +3,7 @@ package org.owntracks.android.net.http
 import android.app.Application
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -17,19 +18,23 @@ import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mock
 import org.mockito.Mockito.`when`
+import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.owntracks.android.data.EndpointState
 import org.owntracks.android.data.EndpointStatus
 import org.owntracks.android.data.repos.EndpointStateRepo
 import org.owntracks.android.model.EncryptionProvider
 import org.owntracks.android.model.Parser
+import org.owntracks.android.model.messages.MessageBase
 import org.owntracks.android.model.messages.MessageCard
 import org.owntracks.android.model.messages.MessageCmd
 import org.owntracks.android.model.messages.MessageLocation
 import org.owntracks.android.preferences.Preferences
+import org.owntracks.android.preferences.types.ConnectionMode
 import org.owntracks.android.preferences.types.MqttQos
 import org.owntracks.android.services.MessageProcessor
 import org.owntracks.android.support.interfaces.ConfigurationIncompleteException
@@ -131,6 +136,52 @@ class HttpMessageProcessorEndpointTest {
     assertNotNull(request)
     assertEquals(request.header(HttpMessageProcessorEndpoint.HEADER_USERNAME), "username")
     assertEquals(request.header(HttpMessageProcessorEndpoint.HEADER_DEVICE), "device")
+  }
+
+  @Test
+  fun `Given HTTP mode, when deviceId changes, then X-Limit-D uses the new id`() = runTest {
+    val serverUrl = mockWebServer.url("/owntracks/test").toString()
+    `when`(testPreferences.mode).thenReturn(ConnectionMode.HTTP)
+    `when`(testPreferences.url).thenReturn(serverUrl)
+    `when`(testPreferences.username).thenReturn("pawel")
+    `when`(testPreferences.password).thenReturn("")
+    `when`(testPreferences.deviceId).thenReturn("pixel7a")
+    `when`(testPreferences.pubTopicLocations).thenReturn("owntracks/pawel/pixel7a")
+    val endpoint =
+        HttpMessageProcessorEndpoint(
+            messageProcessor,
+            parser,
+            testPreferences,
+            application,
+            endpointStateRepo,
+            mock {},
+            this,
+            StandardTestDispatcher(testScheduler),
+        )
+    // Activation cached the previous device id. The topic preference already reflects the new
+    // one, which is the mismatch Recorder sees until the cache is refreshed.
+    endpoint.httpClientAndConfiguration =
+        HttpMessageProcessorEndpoint.HttpClientAndConfiguration(
+            OkHttpClient(),
+            HttpConfiguration(serverUrl, "pawel", "", "lynx"),
+        )
+
+    mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("[]"))
+    assertTrue(endpoint.sendMessage(messageLocation).isSuccess)
+    val beforeChange = mockWebServer.takeRequest()
+    assertEquals("lynx", beforeChange.getHeader(HttpMessageProcessorEndpoint.HEADER_DEVICE))
+    assertTrue(
+        beforeChange.body.readUtf8().contains("\"topic\":\"owntracks/pawel/pixel7a\""),
+    )
+
+    endpoint.onPreferenceChanged(setOf(Preferences::deviceId.name))
+
+    mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("[]"))
+    assertTrue(endpoint.sendMessage(messageLocation).isSuccess)
+    val afterChange = mockWebServer.takeRequest()
+    assertEquals("pixel7a", afterChange.getHeader(HttpMessageProcessorEndpoint.HEADER_DEVICE))
+    assertEquals("pawel", afterChange.getHeader(HttpMessageProcessorEndpoint.HEADER_USERNAME))
+    assertTrue(afterChange.body.readUtf8().contains("\"topic\":\"owntracks/pawel/pixel7a\""))
   }
 
   @Test
@@ -315,6 +366,52 @@ class HttpMessageProcessorEndpointTest {
         val result = endpoint.sendMessage(messageLocation)
         assertTrue(result.isSuccess)
         verify(messageProcessor, never()).onMessageDeliveryFailed(messageLocation)
+      }
+
+  @Test
+  fun `Given a Recorder response, each friend's card and location are for the contact named by the location's topic`() =
+      runTest {
+        // As the Recorder sends friends: each card just before its location, which has a topic
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setBody(
+                    """
+                    [
+                      {"_type": "card", "tid": "ab", "name": "Jane"},
+                      {"_type": "location", "tid": "ab", "lat": 1.0, "lon": 2.0, "tst": 1700000000,
+                       "topic": "owntracks/jane/phone"}
+                    ]
+                    """
+                        .trimIndent(),
+                ),
+        )
+        val endpoint =
+            HttpMessageProcessorEndpoint(
+                messageProcessor,
+                Parser(null),
+                testPreferences,
+                application,
+                endpointStateRepo,
+                mock {},
+                this,
+                StandardTestDispatcher(testScheduler),
+            )
+        endpoint.httpClientAndConfiguration =
+            HttpMessageProcessorEndpoint.HttpClientAndConfiguration(
+                OkHttpClient(),
+                HttpConfiguration(mockWebServer.url("/owntracks/test").toString(), "", "", ""),
+            )
+
+        assertTrue(endpoint.sendMessage(messageLocation).isSuccess)
+        advanceUntilIdle()
+
+        val received = argumentCaptor<MessageBase>()
+        verify(messageProcessor, times(2)).processIncomingMessage(received.capture())
+        assertEquals(
+            listOf("owntracks/jane/phone", "owntracks/jane/phone"),
+            received.allValues.map { it.getContactId() },
+        )
       }
 
   @Test

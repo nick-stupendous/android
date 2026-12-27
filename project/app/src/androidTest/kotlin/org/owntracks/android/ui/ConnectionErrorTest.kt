@@ -4,12 +4,8 @@ import android.content.Intent
 import androidx.core.net.toUri
 import androidx.preference.PreferenceManager
 import androidx.test.espresso.Espresso
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.filters.MediumTest
 import androidx.test.platform.app.InstrumentationRegistry
-import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertContains
-import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import dagger.hilt.android.testing.HiltAndroidTest
 import io.github.davidepianca98.mqtt.broker.Broker
 import io.github.davidepianca98.mqtt.broker.interfaces.Authentication
@@ -33,11 +29,12 @@ import org.owntracks.android.preferences.Preferences
 import org.owntracks.android.preferences.types.ConnectionMode
 import org.owntracks.android.services.MessageProcessor
 import org.owntracks.android.testutils.TestWithAnActivity
-import org.owntracks.android.testutils.idlingresources.ViewIdlingResource
+import org.owntracks.android.testutils.applyImportedConfiguration
 import org.owntracks.android.testutils.use
-import org.owntracks.android.testutils.waitUntilViewContains
+import org.owntracks.android.testutils.waitUntilTaggedTextContains
 import org.owntracks.android.ui.preferences.load.LoadActivity
 import org.owntracks.android.ui.status.StatusActivity
+import org.owntracks.android.ui.status.StatusTestTags
 import timber.log.Timber
 
 @OptIn(ExperimentalEncodingApi::class)
@@ -59,11 +56,11 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
               this[Preferences::url.name] = "not a url"
               remove(Preferences::host.name)
               remove(Preferences::port.name)
-            }
+            },
         )
     setupActivity(config)
-    assertContains(
-        R.id.connectedStatusMessage,
+    composeRule.waitUntilTaggedTextContains(
+        StatusTestTags.ENDPOINT_MESSAGE,
         R.string.statusEndpointStateMessageMalformedHostPort,
     )
   }
@@ -76,10 +73,13 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply { this.remove(Preferences::host.name) }
+              getConfig(port, username, password).apply { this.remove(Preferences::host.name) },
           )
       setupActivity(config)
-      assertContains(R.id.connectedStatusMessage, R.string.statusEndpointStateMessageMissingHost)
+      composeRule.waitUntilTaggedTextContains(
+          StatusTestTags.ENDPOINT_MESSAGE,
+          R.string.statusEndpointStateMessageMissingHost,
+      )
     }
   }
 
@@ -96,14 +96,14 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
               this[Preferences::url.name] = "https://unknown/"
               remove(Preferences::host.name)
               remove(Preferences::port.name)
-            }
+            },
         )
     setupActivity(config)
     // HTTP holds no connection: nothing touches the network (or DNS) until there's a message to
     // send.
     messageProcessor.queueMessageForSending(MessageStatus())
-    waitUntilViewContains(
-        R.id.connectedStatusMessage,
+    composeRule.waitUntilTaggedTextContains(
+        StatusTestTags.ENDPOINT_MESSAGE,
         R.string.statusEndpointStateMessageUnknownHost,
         30.seconds,
     )
@@ -117,11 +117,13 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply { this[Preferences::host.name] = "unknown" }
+              getConfig(port, username, password).apply {
+                this[Preferences::host.name] = "unknown"
+              },
           )
       setupActivity(config)
-      waitUntilViewContains(
-          R.id.connectedStatusMessage,
+      composeRule.waitUntilTaggedTextContains(
+          StatusTestTags.ENDPOINT_MESSAGE,
           R.string.statusEndpointStateMessageUnknownHost,
           15.seconds,
       )
@@ -136,12 +138,12 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply { this[Preferences::port.name] = 1234 }
+              getConfig(port, username, password).apply { this[Preferences::port.name] = 1234 },
           )
       setupActivity(config)
       mqttConnectionIdlingResource.use { Espresso.onIdle() }
-      assertContains(
-          R.id.connectedStatusMessage,
+      composeRule.waitUntilTaggedTextContains(
+          StatusTestTags.ENDPOINT_MESSAGE,
           R.string.statusEndpointStateMessageConnectionRefused,
       )
     }
@@ -156,8 +158,8 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password, tlsSettings).use {
       val config = encodeConfig(getConfig(port, username, password))
       setupActivity(config)
-      waitUntilViewContains(
-          R.id.connectedStatusMessage,
+      composeRule.waitUntilTaggedTextContains(
+          StatusTestTags.ENDPOINT_MESSAGE,
           R.string.statusEndpointStateMessageEOFError,
           15.seconds,
       )
@@ -173,11 +175,11 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password, tlsSettings).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply { this[Preferences::tls.name] = true }
+              getConfig(port, username, password).apply { this[Preferences::tls.name] = true },
           )
       setupActivity(config)
-      waitUntilViewContains(
-          R.id.connectedStatusMessage,
+      composeRule.waitUntilTaggedTextContains(
+          StatusTestTags.ENDPOINT_MESSAGE,
           R.string.statusEndpointStateMessageTLSEndpointCANotTrustedError,
           15.seconds,
       )
@@ -192,12 +194,12 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
     getBroker(port, username, password).use {
       val config =
           encodeConfig(
-              getConfig(port, username, password).apply { this[Preferences::ws.name] = true }
+              getConfig(port, username, password).apply { this[Preferences::ws.name] = true },
           )
       setupActivity(config)
       mqttConnectionIdlingResource.use { Espresso.onIdle() }
-      assertContains(
-          R.id.connectedStatusMessage,
+      composeRule.waitUntilTaggedTextContains(
+          StatusTestTags.ENDPOINT_MESSAGE,
           R.string.statusEndpointStateMessageEndpointDoesNotSupportWebsockets,
       )
     }
@@ -205,7 +207,7 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
 
   private fun setupActivity(config: String) {
     PreferenceManager.getDefaultSharedPreferences(
-            InstrumentationRegistry.getInstrumentation().targetContext
+            InstrumentationRegistry.getInstrumentation().targetContext,
         )
         .edit()
         .putBoolean(Preferences::allowConfigurationByURIAndConfigFile.name, true)
@@ -216,10 +218,10 @@ class ConnectionErrorTest : TestWithAnActivity<StatusActivity>(startActivity = t
             Intent(Intent.ACTION_VIEW).apply {
               data = "owntracks:///config?inline=$config".toUri()
               flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
+            },
         )
     waitUntilActivityVisible(LoadActivity::class.java)
-    ViewIdlingResource(withId(R.id.applyButton), isDisplayed()).use { clickOn(R.id.applyButton) }
+    applyImportedConfiguration()
     waitUntilActivityVisible()
   }
 }

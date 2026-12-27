@@ -63,7 +63,6 @@ Um dies zu ermöglichen, aktivieren Sie bitte den Standort in den Geräteeinstel
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Standorteinstellungen"</string>
     <string name="deviceLocationDisabledDialogTitle">"Standortmeldungen nicht aktiviert"</string>
     <string name="DISCONNECTED">"Getrennt"</string>
-    <string name="divider">"Teiler"</string>
     <string name="done_heading">"Fertig"</string>
     <string name="enjoy_description">"Gehe im Menü in die Einstellungen (oder nutze den Link unten) und richte OwnTracks für deinen Server ein"</string>
     <string name="ERROR">"Fehler"</string>
@@ -159,7 +158,6 @@ Die OpenCage-Datenschutzerklärung kann auf &lt;a href=\"https://opencagedata.co
     <string name="preferencesCategoryAdvancedEncryption">"Verschlüsselung"</string>
     <string name="preferencesCategoryAdvancedLocator">"Ortungsanbieter"</string>
     <string name="preferencesCategoryAdvancedMisc">"Weiteres"</string>
-    <string name="preferencesCategoryAdvancedServices">"Dienste"</string>
     <string name="preferencesCategoryConnectionCredentials">"Zugangsdaten"</string>
     <string name="preferencesCategoryConnectionEndpoint">"Endpunkt"</string>
     <string name="preferencesCategoryConnectionIdentification">"Identifikation"</string>

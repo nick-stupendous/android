@@ -4,19 +4,14 @@ import android.content.Intent
 import androidx.core.net.toUri
 import androidx.preference.PreferenceManager
 import androidx.test.espresso.IdlingResource
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.platform.app.InstrumentationRegistry
-import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
-import org.owntracks.android.R
 import org.owntracks.android.preferences.Preferences
-import org.owntracks.android.testutils.idlingresources.ViewIdlingResource
 import timber.log.Timber
 
 @OptIn(ExperimentalEncodingApi::class)
@@ -55,10 +50,10 @@ class TestWithAnHTTPServerImpl : TestWithAnHTTPServer {
             }
             """
                 .trimIndent()
-                .toByteArray()
+                .toByteArray(),
         )
     PreferenceManager.getDefaultSharedPreferences(
-            InstrumentationRegistry.getInstrumentation().targetContext
+            InstrumentationRegistry.getInstrumentation().targetContext,
         )
         .edit()
         .putBoolean(Preferences::allowConfigurationByURIAndConfigFile.name, true)
@@ -69,9 +64,9 @@ class TestWithAnHTTPServerImpl : TestWithAnHTTPServer {
             Intent(Intent.ACTION_VIEW).apply {
               data = "owntracks:///config?inline=$config".toUri()
               flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
+            },
         )
-    ViewIdlingResource(withId(R.id.applyButton), isDisplayed()).use { clickOn(R.id.applyButton) }
+    applyImportedConfiguration()
   }
 
   class MockJSONResponseDispatcher(private val responses: Map<String, String>) : Dispatcher() {

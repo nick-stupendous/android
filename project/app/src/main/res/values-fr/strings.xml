@@ -60,7 +60,6 @@ Pour y remédier, veuillez activer la localisation dans les paramètres de l'app
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Paramètres de localisation"</string>
     <string name="deviceLocationDisabledDialogTitle">"Localisation de l'appareil désactivée"</string>
     <string name="DISCONNECTED">"Déconnecté"</string>
-    <string name="divider">"Diviseur"</string>
     <string name="done_heading">"Terminé"</string>
     <string name="enjoy_description">"Sélectionnez les préférences dans le menu (ou utilisez le lien ci-dessous) et configurez OwnTracks pour votre serveur avant de l'utiliser"</string>
     <string name="ERROR">"Erreur"</string>
@@ -150,7 +149,6 @@ La politique de confidentialité d'OpenCage est disponible &lt;a href=\"https://
     <string name="preferencesCategoryAdvancedEncryption">"Chiffrement"</string>
     <string name="preferencesCategoryAdvancedLocator">"Localisateur"</string>
     <string name="preferencesCategoryAdvancedMisc">"Divers"</string>
-    <string name="preferencesCategoryAdvancedServices">"Services"</string>
     <string name="preferencesCategoryConnectionCredentials">"Identifiants"</string>
     <string name="preferencesCategoryConnectionEndpoint">"Point de terminaison"</string>
     <string name="preferencesCategoryConnectionIdentification">"Identification"</string>

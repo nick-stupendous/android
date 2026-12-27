@@ -56,7 +56,6 @@ Chcete-li to umožnit, zapněte polohu v nastavení zařízení."</string>
     <string name="deviceLocationDisabledDialogPositiveButtonLabel">"Nastavení polohy"</string>
     <string name="deviceLocationDisabledDialogTitle">"Poloha zařízení zakázána"</string>
     <string name="DISCONNECTED">"Odpojeno"</string>
-    <string name="divider">"Oddělovač"</string>
     <string name="done_heading">"Hotovo"</string>
     <string name="enjoy_description">"Zvolte nabídku Nastavení a nakonfigurujte Owntracks před tím, než jej začnete používat"</string>
     <string name="ERROR">"Chyba"</string>
@@ -143,7 +142,6 @@ Chcete-li to umožnit, zapněte polohu v nastavení zařízení."</string>
     <string name="preferencesCategoryAdvancedEncryption">"Šifrování"</string>
     <string name="preferencesCategoryAdvancedLocator">"Lokátor"</string>
     <string name="preferencesCategoryAdvancedMisc">"Různé"</string>
-    <string name="preferencesCategoryAdvancedServices">"Služby"</string>
     <string name="preferencesCategoryConnectionCredentials">"Pověření"</string>
     <string name="preferencesCategoryNotificationBackground">"Oznámení na pozadí"</string>
     <string name="preferencesCategoryNotificationErrors">"Chyby a prohlémy"</string>
