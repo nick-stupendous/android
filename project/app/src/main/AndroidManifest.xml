@@ -224,10 +224,6 @@
                 android:value=".ui.map.MapActivity" />
         </activity>
         <activity
-            android:name=".ui.streetview.StreetViewActivity"
-            android:label="@string/street_view"
-            android:parentActivityName=".ui.map.MapActivity" />
-        <activity
             android:name=".ui.hosted.HostedPeopleActivity"
             android:exported="true"
             android:label="@string/menu_people"
@@ -240,10 +236,6 @@
                 <data android:scheme="ownmap" android:host="add" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".ui.streetview.WalkActivity"
-            android:label="@string/walk_mode"
-            android:parentActivityName=".ui.map.MapActivity" />
         <activity
             android:name=".ui.contacts.ContactsActivity"
             android:clearTaskOnLaunch="true"

@@ -12,6 +12,7 @@ import org.owntracks.android.preferences.types.ConnectionMode
 fun Preferences.isCurrentDeviceContact(contactId: String): Boolean =
     when (mode) {
       ConnectionMode.MQTT -> contactId == pubTopicLocations
+      ConnectionMode.HOSTED -> false
       ConnectionMode.HTTP -> {
         // The Recorder names us owntracks/<user>/<device>, lowercased, from the X-Limit-U and
         // X-Limit-D headers we send; the user comes from the URL first, as it does for them

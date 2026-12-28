@@ -27,8 +27,6 @@ import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import org.owntracks.android.ui.streetview.StreetViewActivity
-import org.owntracks.android.ui.streetview.WalkActivity
 import androidx.annotation.RequiresPermission
 import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
@@ -782,19 +780,6 @@ class MapActivity :
       }
       R.id.menu_people -> {
         startActivity(Intent(this, org.owntracks.android.ui.hosted.HostedPeopleActivity::class.java))
-        true
-      }
-      R.id.menu_walkmode -> {
-        startActivity(Intent(this, WalkActivity::class.java))
-        true
-      }
-      R.id.menu_streetview -> {
-        viewModel.currentLocation.value?.let { loc ->
-          startActivity(
-              Intent(this, StreetViewActivity::class.java)
-                  .putExtra(StreetViewActivity.EXTRA_LAT, loc.latitude)
-                  .putExtra(StreetViewActivity.EXTRA_LON, loc.longitude))
-        }
         true
       }
       android.R.id.home -> {
