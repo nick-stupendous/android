@@ -133,6 +133,37 @@ object HostedCrypto {
     return x.copyOfRange(4, 4 + len) to x.copyOfRange(4 + len, x.size)
   }
 
+  private fun sha256(x: ByteArray): ByteArray = MessageDigest.getInstance("SHA-256").digest(x)
+
+  fun sha256Hex(x: ByteArray): String = sha256(x).joinToString("") { "%02x".format(it) }
+
+  private fun compareBytes(a: ByteArray, b: ByteArray): Int {
+    for (i in 0 until minOf(a.size, b.size)) {
+      val d = (a[i].toInt() and 0xFF) - (b[i].toInt() and 0xFF)
+      if (d != 0) return d
+    }
+    return a.size - b.size
+  }
+
+  /**
+   * A 30-digit code both phones compute identically from the two public bundles: SHA-256 of each,
+   * the two digests joined in sorted order, hashed 4000 more times, then six groups of five digits.
+   */
+  fun securityCode(mine: ByteArray, theirs: ByteArray): String {
+    val a = sha256(mine)
+    val b = sha256(theirs)
+    var h = if (compareBytes(a, b) <= 0) a + b else b + a
+    repeat(4000) { h = sha256(h) }
+    val sb = StringBuilder()
+    for (g in 0 until 6) {
+      var v = 0L
+      for (j in 0 until 5) v = (v shl 8) or (h[g * 5 + j].toLong() and 0xFF)
+      if (g > 0) sb.append(' ')
+      sb.append((v % 100000L).toString().padStart(5, '0'))
+    }
+    return sb.toString()
+  }
+
   /** IDs are shown as uppercase base 26 (A=0 ... Z=25), most significant digit first. */
   fun encodeBase26(id: Long): String {
     var rest = id.toULong()

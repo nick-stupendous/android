@@ -21,15 +21,17 @@ import org.owntracks.android.net.hosted.HostedContact
 import org.owntracks.android.net.hosted.HostedContactsStore
 import org.owntracks.android.net.hosted.HostedCrypto
 import org.owntracks.android.net.hosted.HostedIdentityStore
+import org.owntracks.android.net.hosted.HostedRelay
 
-/** The people you share with in Host mode: add by ID, share an invite link, rename, remove. */
+/** The people you share with in Host mode: add, invite, verify their key, rename, remove. */
 class HostedPeopleActivity : AppCompatActivity() {
   private lateinit var list: LinearLayout
+  private lateinit var relayView: TextView
   private var myId = ""
 
   private fun px(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-  private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+  private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -43,7 +45,13 @@ class HostedPeopleActivity : AppCompatActivity() {
           text = if (myId.isNotEmpty()) "Your ID: $myId" else "Could not create your ID"
           textSize = 16f
           setTextIsSelectable(true)
-          setPadding(px(16), px(12), px(16), px(4))
+          setPadding(px(16), px(12), px(16), px(0))
+        }
+    relayView =
+        TextView(this).apply {
+          textSize = 13f
+          alpha = 0.7f
+          setPadding(px(16), px(0), px(16), px(4))
         }
     val actions =
         LinearLayout(this).apply {
@@ -65,6 +73,7 @@ class HostedPeopleActivity : AppCompatActivity() {
         LinearLayout(this).apply {
           orientation = LinearLayout.VERTICAL
           addView(idView)
+          addView(relayView)
           addView(actions)
           addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         }
@@ -78,6 +87,19 @@ class HostedPeopleActivity : AppCompatActivity() {
     }
     supportActionBar?.setDisplayHomeAsUpEnabled(true)
     handle(intent)
+  }
+
+  override fun onStart() {
+    super.onStart()
+    HostedRelay.onState = { runOnUiThread { showRelay() } }
+    runCatching { HostedRelay.start(HostedIdentityStore.load(this)) }
+    showRelay()
+  }
+
+  override fun onStop() {
+    HostedRelay.onState = null
+    HostedRelay.stop()
+    super.onStop()
   }
 
   override fun onNewIntent(intent: Intent) {
@@ -94,6 +116,15 @@ class HostedPeopleActivity : AppCompatActivity() {
   override fun onSupportNavigateUp(): Boolean {
     finish()
     return true
+  }
+
+  private fun showRelay() {
+    relayView.text =
+        when (HostedRelay.state) {
+          HostedRelay.State.CONNECTED -> "Relay: connected"
+          HostedRelay.State.CONNECTING -> "Relay: connecting…"
+          HostedRelay.State.OFF -> "Relay: not connected"
+        }
   }
 
   /** ownmap://add/<ID> opens the add dialog with the ID filled in. */
@@ -131,7 +162,8 @@ class HostedPeopleActivity : AppCompatActivity() {
             })
         addView(
             TextView(context).apply {
-              text = "ID ${HostedCrypto.encodeBase26(p.id)} · saved, not connected yet"
+              val state = if (p.verified) "key verified" else "key not checked yet"
+              text = "ID ${HostedCrypto.encodeBase26(p.id)} · $state"
               textSize = 13f
               alpha = 0.7f
             })
@@ -141,10 +173,11 @@ class HostedPeopleActivity : AppCompatActivity() {
   private fun options(p: HostedContact) {
     AlertDialog.Builder(this)
         .setTitle(p.name)
-        .setItems(arrayOf("Rename", "Copy ID", "Remove")) { _, which ->
+        .setItems(arrayOf("Verify key", "Rename", "Copy ID", "Remove")) { _, which ->
           when (which) {
-            0 -> renameDialog(p)
-            1 -> {
+            0 -> verify(p)
+            1 -> renameDialog(p)
+            2 -> {
               getSystemService(ClipboardManager::class.java)
                   .setPrimaryClip(
                       ClipData.newPlainText("OwnMap ID", HostedCrypto.encodeBase26(p.id)))
@@ -153,6 +186,56 @@ class HostedPeopleActivity : AppCompatActivity() {
             else -> confirmRemove(p)
           }
         }
+        .show()
+  }
+
+  /** Fetches their key from the relay and shows a security code to compare. */
+  private fun verify(p: HostedContact) {
+    if (HostedRelay.state != HostedRelay.State.CONNECTED) {
+      toast("Not connected to the relay yet. Try again in a moment.")
+      return
+    }
+    toast("Checking…")
+    HostedRelay.lookupKey(p.id) { r ->
+      val bundle = r?.bundle
+      when {
+        r == null -> toast("No answer from the relay.")
+        r.status == 2 && bundle != null -> showCode(p, bundle)
+        r.status == 1 -> toast("${p.name}'s app is too old. They need to update it.")
+        else -> toast("${p.name} isn't on the relay yet. They need to open their app once.")
+      }
+    }
+  }
+
+  private fun showCode(p: HostedContact, theirs: ByteArray) {
+    val mine = HostedIdentityStore.load(this).publicBundle
+    val code = HostedCrypto.securityCode(mine, theirs)
+    val fp = HostedCrypto.sha256Hex(theirs)
+    val changed = p.keyFp != null && p.keyFp != fp
+    val warning =
+        if (changed) {
+          "WARNING: ${p.name}'s key has changed since you last checked it. " +
+              "Do not trust it unless you compare codes again.\n\n"
+        } else {
+          ""
+        }
+    AlertDialog.Builder(this)
+        .setTitle("Security code")
+        .setMessage(
+            warning +
+                code +
+                "\n\nAsk ${p.name} to open the same screen. If their code is identical, " +
+                "tap \"Codes match\".")
+        .setPositiveButton("Codes match") { _, _ ->
+          HostedContactsStore.setKey(this, p.id, fp, true)
+          refresh()
+        }
+        .setNegativeButton("Different") { _, _ ->
+          HostedContactsStore.setKey(this, p.id, fp, false)
+          refresh()
+          toast("Don't share with this person until you have sorted this out.")
+        }
+        .setNeutralButton("Later", null)
         .show()
   }
 

@@ -7,12 +7,17 @@ import java.security.SecureRandom
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** One person you share with in Host mode. [outboundPairId] is the hidden secret sent to them. */
+/**
+ * One person you share with in Host mode. [outboundPairId] is the hidden secret sent to them.
+ * [keyFp] is the SHA-256 of their public key bundle as it was when you compared security codes.
+ */
 data class HostedContact(
     val id: Long,
     val name: String,
     val outboundPairId: String,
     val addedAt: Long,
+    val keyFp: String? = null,
+    val verified: Boolean = false,
 )
 
 /** Stores your Host contacts in the app's no-backup folder. */
@@ -31,7 +36,9 @@ object HostedContactsStore {
                 o.getLong("id"),
                 o.getString("name"),
                 o.getString("pair"),
-                o.optLong("added", 0L))
+                o.optLong("added", 0L),
+                o.optString("fp", "").ifEmpty { null },
+                o.optBoolean("verified", false))
           }
         }
         .getOrDefault(emptyList())
@@ -57,16 +64,26 @@ object HostedContactsStore {
     save(context, load(context).map { if (it.id == id) it.copy(name = name) else it })
   }
 
+  @Synchronized
+  fun setKey(context: Context, id: Long, fp: String, verified: Boolean) {
+    save(
+        context,
+        load(context).map { if (it.id == id) it.copy(keyFp = fp, verified = verified) else it })
+  }
+
   private fun save(context: Context, list: List<HostedContact>) {
     val file = File(context.applicationContext.noBackupFilesDir, FILE)
     val arr = JSONArray()
     list.forEach {
-      arr.put(
+      val o =
           JSONObject()
               .put("id", it.id)
               .put("name", it.name)
               .put("pair", it.outboundPairId)
-              .put("added", it.addedAt))
+              .put("added", it.addedAt)
+              .put("verified", it.verified)
+      it.keyFp?.let { fp -> o.put("fp", fp) }
+      arr.put(o)
     }
     val tmp = File(file.parentFile, "$FILE.tmp")
     tmp.writeText(arr.toString())
